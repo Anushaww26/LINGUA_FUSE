@@ -1,881 +1,199 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="LINGUAFUSE: Multimodal Speech Emotion Recognition">
-  <title>LINGUAFUSE | Multimodal Speech Emotion Recognition</title>
-
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="LINGUAFUSE: reliability-aware multimodal speech emotion recognition with audio, transcript and paralinguistic supervision.">
+  <title>LINGUAFUSE — Multimodal Speech Emotion Recognition</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --bg: #080b12;
-      --surface: #101722;
-      --surface-light: #172231;
-      --border: #263548;
-      --text: #edf3fa;
-      --muted: #a0afc0;
-      --accent: #65d6c4;
-      --accent2: #8aa9ff;
-      --purple: #b99aff;
-    }
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}body{margin:0;background:#0b1117;color:#e8edf2;font-family:"DM Sans",sans-serif;line-height:1.65}a{color:inherit;text-decoration:none}code,pre,.section-kicker,.eyebrow,.mini-label,.diagram-toolbar,.stage-number{font-family:"DM Mono",monospace}code{font-size:.88em;color:#b9d9d3}.topbar{height:72px;padding:0 max(5vw,24px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #25313a;background:#0b1117ed;position:sticky;top:0;z-index:10;backdrop-filter:blur(16px)}.brand{display:flex;align-items:center;gap:10px;font:800 15px Manrope,sans-serif;letter-spacing:.07em}.brand-mark{width:30px;height:30px;border-radius:9px;background:#70c9bb;color:#0a1717;display:grid;place-items:center;font:800 12px Manrope}.brand-light{font-weight:500;color:#9baab5}nav{display:flex;gap:28px;color:#9aa8b3;font-size:13px}nav a:hover,.top-link:hover{color:#70c9bb}.top-link{font-size:13px;color:#70c9bb}.menu{display:none;background:none;border:0;color:white;font-size:23px}.hero{min-height:590px;padding:100px max(8vw,30px) 70px;display:grid;grid-template-columns:1.1fr .9fr;align-items:center;position:relative;overflow:hidden;background:radial-gradient(ellipse at 75% 45%,#15332f 0%,#0b1117 48%)}.hero-grid{position:absolute;inset:0;opacity:.14;background-image:linear-gradient(#6cb6aa22 1px,transparent 1px),linear-gradient(90deg,#6cb6aa22 1px,transparent 1px);background-size:46px 46px;mask-image:linear-gradient(90deg,transparent,#000)}.hero-content{position:relative;z-index:1;max-width:670px}.eyebrow,.section-kicker{font-size:10px;letter-spacing:.17em;color:#79cabc;font-weight:500}.pulse{display:inline-block;width:7px;height:7px;border-radius:50%;background:#75d4a5;margin-right:9px;box-shadow:0 0 13px #75d4a5}.hero h1{font:800 clamp(42px,5vw,68px)/1.08 Manrope,sans-serif;letter-spacing:-.055em;margin:25px 0}.hero h1 em,h2 em{font-style:normal;color:#75cabc}.hero-copy{max-width:590px;color:#a8b4bd;font-size:16px;line-height:1.8}.hero-actions{display:flex;gap:12px;margin:30px 0}.btn{padding:12px 18px;border-radius:7px;font-size:13px;font-weight:700}.btn.primary{background:#78cabc;color:#081512}.btn.primary span{padding-left:12px}.btn.secondary{border:1px solid #394851;color:#d5dfe4}.hero-tags{display:flex;gap:8px;flex-wrap:wrap}.hero-tags span,.chips span{border:1px solid #2d4547;border-radius:30px;padding:5px 10px;color:#94bdb6;font-size:11px}.hero-art{height:380px;position:relative;display:flex;align-items:center;justify-content:center}.orb{position:absolute;border:1px solid #4ba99a33;border-radius:50%;width:320px;height:320px}.orb-a{width:390px;height:390px;border-style:dashed;animation:spin 45s linear infinite}.orb-b{width:270px;height:270px;box-shadow:0 0 70px #4cae9d12 inset}@keyframes spin{to{transform:rotate(360deg)}}.signal-card,.emotion-card{position:absolute;background:#121e25ed;border:1px solid #354a4e;border-radius:12px;box-shadow:0 20px 70px #0008}.signal-card{width:320px;padding:18px;top:55px;left:5%}.signal-head,.signal-bottom{display:flex;justify-content:space-between;font:10px "DM Mono";color:#81969b}.live-dot{color:#78cabc}.waveform{height:78px;display:flex;align-items:center;justify-content:space-between;gap:3px;border-bottom:1px solid #293b3f}.waveform i{width:4px;border-radius:5px;background:linear-gradient(#83d7c7,#337b73);height:var(--h,25%)}.waveform i:nth-child(3n){height:65%}.waveform i:nth-child(4n){height:85%}.waveform i:nth-child(5n){height:40%}.waveform i:nth-child(7n){height:95%}.signal-bottom{padding-top:12px}.emotion-card{width:205px;padding:15px;right:0;bottom:38px}.mini-label{font-size:9px;letter-spacing:.12em;color:#84969f}.emotion-row{display:flex;align-items:center;gap:10px;padding:7px 4px;border-bottom:1px solid #25343a;font-size:12px;color:#a9b7bd}.emotion-row b{font:11px "DM Mono"}.emotion-row small{margin-left:auto;color:#6e838a;font:9px "DM Mono"}.emotion-row.active{background:#19322f;border-radius:5px;color:#dff6f0}.ang{color:#e58c85}.hap{color:#e6c17b}.neu{color:#75cabc}.sad{color:#a99be5}.stats-strip{display:grid;grid-template-columns:repeat(4,1fr);padding:25px 8%;background:#101a20;border-top:1px solid #26363b;border-bottom:1px solid #26363b}.stats-strip div{padding:0 22px;border-right:1px solid #2a393e}.stats-strip div:last-child{border:0}.stats-strip strong{display:block;font:700 25px Manrope;color:#e8f3f0}.stats-strip span{font-size:11px;color:#8798a1}.section{padding:100px max(8vw,30px)}.intro{background:#0e171d}.two-col,.section-heading{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:start}.section h2{font:750 clamp(34px,4vw,48px)/1.15 Manrope;letter-spacing:-.045em;margin:16px 0 30px}.two-col p,.section-heading p{color:#9eabb3;font-size:14px;line-height:1.85}.two-col .lead{font-size:17px;color:#d1dbdf;margin-top:5px}.feature-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:55px}.feature{padding:22px;background:#142128;border:1px solid #263b40;border-radius:10px}.feature-icon{font-size:24px;color:#78cabc}.feature h3,.file-item h3{font:650 15px Manrope}.feature p,.file-item p{font-size:12px;color:#92a1a9;line-height:1.8}.architecture{background:#0a1117}.section-heading{margin-bottom:35px}.section-heading h2{margin-top:15px}.diagram-shell{border:1px solid #304147;border-radius:14px;background:#0e181e;padding:14px;overflow:hidden}.diagram-toolbar{display:flex;gap:20px;flex-wrap:wrap;padding:8px 10px 15px;color:#9aabb1;font-size:9px;letter-spacing:.08em}.diagram-toolbar i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px}.dot-a{background:#52b6ad}.dot-t{background:#b39be9}.dot-f{background:#e3b66d}.diagram-note{margin-left:auto;color:#657981}.architecture-svg{width:100%;height:auto;display:block}.lane{fill:#10201f;stroke:#2c514b;stroke-width:1}.text-lane{fill:#191725;stroke:#4a3e60}.lane-title{font:11px "DM Mono";letter-spacing:2px}.audio-title{fill:#6dc8bc}.text-title{fill:#c3adee}.node{stroke-width:1.2}.audio-node{fill:#17302e;stroke:#4a9389}.text-node{fill:#272139;stroke:#8d78b7}.cross-node{fill:#282b39;stroke:#8c87b2}.fusion-node{fill:#3a3020;stroke:#b18e4e}.aux-node{fill:#17272b;stroke:#547a7d}.node-title{fill:#e7efef;font:600 13px "DM Sans"}.node-sub{fill:#9db1b3;font:10px "DM Mono"}.audio-arrow{fill:none;stroke:#52b6ad;stroke-width:1.6}.text-arrow{fill:none;stroke:#b39be9;stroke-width:1.6}.fusion-arrow,.aux-arrow{fill:none;stroke:#e3b66d;stroke-width:1.6}.tiny-label{fill:#70858a;font:9px "DM Mono";letter-spacing:1px}.diagram-foot{display:flex;justify-content:space-between;gap:10px;padding:12px 10px 3px;color:#7f929a;font-size:10px}.stage-explorer{display:grid;grid-template-columns:.8fr 1.2fr;margin-top:28px;border:1px solid #293c42;border-radius:12px;overflow:hidden}.stage-list{background:#101b21;padding:12px}.stage{width:100%;display:grid;grid-template-columns:32px 1fr;text-align:left;gap:0 10px;padding:12px;border:0;border-radius:7px;background:none;color:#a9b7bd;cursor:pointer}.stage b{grid-row:span 2;color:#6f8b8c;font:11px "DM Mono";padding-top:3px}.stage span{font-weight:600;font-size:12px}.stage small{font-size:10px;color:#71858d}.stage.active{background:#1c3331;color:#e4f5f0}.stage.active b{color:#79cabc}.stage-detail{padding:28px 34px;background:#121e24}.stage-number{font-size:10px;letter-spacing:.14em;color:#79cabc}.stage-detail h3{font:700 22px Manrope;margin:12px 0}.stage-detail p{font-size:13px;line-height:1.85;color:#a2b0b7;max-width:650px}.stage-output{border-left:2px solid #72c8ba;background:#192b2d;padding:10px 14px;margin-top:18px}.stage-output span{display:block;color:#75cabc;font:9px "DM Mono";letter-spacing:.12em}.stage-output strong{font:500 12px "DM Mono";color:#d2e4e0}.stage-controls{display:flex;justify-content:space-between;margin-top:24px}.stage-controls button{background:none;border:1px solid #40545a;border-radius:6px;padding:8px 12px;color:#c6d2d6;cursor:pointer;font:11px "DM Sans"}.stage-controls button:disabled{opacity:.3;cursor:default}.method{background:#111b21}.method>h2{margin-bottom:50px}.method-steps{max-width:900px}.method-steps article{display:grid;grid-template-columns:55px 1fr;gap:22px;padding:24px 0;border-top:1px solid #2b3a40}.step-no{width:40px;height:40px;border-radius:10px;background:#1a3431;color:#7acabc;display:grid;place-items:center;font:700 14px "DM Mono"}.method-steps h3{font:650 17px Manrope;margin:0 0 8px}.method-steps p{font-size:13px;color:#9eabb2;line-height:1.9;margin:0 0 10px}.method-steps code{font-size:11px}.loss-panel{display:grid;grid-template-columns:.8fr 1.2fr;gap:55px;margin-top:65px;padding:35px;background:#0c151b;border:1px solid #2a3b40;border-radius:12px}.loss-panel h3{font:700 26px/1.25 Manrope}.loss-panel p{font-size:12px;color:#94a3aa}.loss-list>div{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:11px 0;border-bottom:1px solid #29373c}.loss-list b{font-size:12px}.loss-list span{font-size:10px;color:#8fa0a7}.loss-list small{grid-column:2;grid-row:1/3;color:#79cabc;font:10px "DM Mono"}.experiments{background:#0b1319}.results-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.result-main,.result-side{padding:30px;border:1px solid #2e4448;border-radius:12px;background:#11201f}.result-main .big-metric{font:800 70px Manrope;letter-spacing:-.06em;color:#80d0c1;margin-top:12px}.big-metric span{font-size:27px}.result-main>p{margin:0;color:#a5b9b6;font-size:13px}.metric-pairs{display:flex;gap:35px;margin-top:35px}.metric-pairs strong{display:block;font:700 20px Manrope}.metric-pairs span{font-size:10px;color:#8da39e}.result-side{background:#131c24;border-color:#303b47}.result-side h3{font:650 17px Manrope;margin:0}.result-side>p{font-size:11px;color:#8fa0aa}.bar-metric{margin:17px 0}.bar-metric div{display:flex;justify-content:space-between;font-size:11px}.bar-metric b{font:11px "DM Mono";color:#b7d9d2}.bar-metric i,.class-bars i{display:block;height:5px;background:#29383d;border-radius:8px;margin-top:7px;overflow:hidden}.bar-metric u,.class-bars u{display:block;height:100%;background:#6fc4b5;border-radius:8px;text-decoration:none}.fineprint{border-top:1px solid #2d3b42;padding-top:12px;margin-top:24px!important;font-size:10px!important;line-height:1.7}.dataset{display:grid;grid-template-columns:1fr 1fr;gap:50px;padding:35px 0;border-bottom:1px solid #29383e}.dataset h3{font:700 24px Manrope;margin:8px 0}.dataset p{font-size:12px;color:#98a7ae;line-height:1.8}.class-bars{align-self:center}.class-bars>div{display:grid;grid-template-columns:75px 1fr 45px;gap:12px;align-items:center;margin:14px 0;font-size:11px;color:#b3c0c4}.class-bars b{text-align:right;font:10px "DM Mono";color:#a6c9c2}.note,.callout{margin-top:25px;padding:18px 20px;border:1px solid #594a2f;border-left:3px solid #d2aa64;border-radius:8px;background:#211d16}.note b,.callout b{font-size:12px;color:#e0bd7e}.note p,.callout span{display:block;color:#b7aa91;font-size:11px;line-height:1.8;margin:5px 0 0}.code-section{background:#101a20}.file-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:40px}.file-item{padding:20px;border:1px solid #2b3d43;border-radius:9px;background:#142128}.file-item code{color:#78cabc;font-size:10px}.file-item h3{margin:12px 0 4px}.install{display:grid;grid-template-columns:.8fr 1.2fr;gap:30px;margin-top:55px;padding:28px;background:#0b1318;border:1px solid #2c3d43;border-radius:12px}.install h3{font:700 22px Manrope;margin:8px 0}.install p{font-size:12px;color:#98a6ae}.install pre{white-space:pre-wrap;overflow:auto;background:#101d22;border:1px solid #2b3c40;border-radius:8px;padding:17px;color:#b6d5ce;font:11px/1.9 "DM Mono"}.callout{background:#1e1b16}.callout span{color:#b5a88e}.future{background:radial-gradient(ellipse at 80% 20%,#17312e,#0b1117 55%)}.future>p{max-width:680px;color:#a4b1b8;font-size:14px;line-height:1.9}.chips{display:flex;gap:10px;flex-wrap:wrap;margin-top:25px}footer{display:flex;justify-content:space-between;align-items:center;padding:25px max(8vw,30px);border-top:1px solid #26363b;color:#82939b;font-size:11px}footer>a:last-child{color:#79cabc}
+@media(max-width:900px){nav{gap:13px}.hero{grid-template-columns:1fr;padding-top:75px}.hero-art{height:350px;margin-top:20px}.feature-grid{grid-template-columns:repeat(2,1fr)}.two-col,.section-heading{gap:30px}.architecture-svg{min-width:760px}.diagram-shell{overflow-x:auto}.diagram-toolbar{min-width:760px}.loss-panel,.install{grid-template-columns:1fr}.file-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.topbar{height:62px}nav,.top-link{display:none}.menu{display:block}.topbar.nav-open nav{display:flex;position:absolute;top:62px;left:0;right:0;padding:18px 25px;background:#101a20;flex-direction:column;border-bottom:1px solid #2c3c42}.hero{padding:70px 24px 45px}.hero h1{font-size:43px}.hero-art{transform:scale(.88);transform-origin:top center;margin-bottom:-40px}.stats-strip{grid-template-columns:repeat(2,1fr);gap:20px;padding:25px}.stats-strip div:nth-child(2){border:0}.section{padding:70px 24px}.two-col,.section-heading,.results-grid,.dataset{grid-template-columns:1fr;gap:15px}.feature-grid,.file-grid{grid-template-columns:1fr}.stage-explorer{grid-template-columns:1fr}.stage-list{display:grid;grid-template-columns:1fr 1fr}.stage{padding:10px 6px}.stage-detail{padding:22px}.diagram-foot{min-width:760px}.diagram-shell{overflow-x:auto}.diagram-toolbar{min-width:760px}.method-steps article{grid-template-columns:40px 1fr;gap:14px}.loss-panel{padding:22px;gap:20px}.metric-pairs{gap:20px}.install{padding:20px}footer{padding:22px 24px;gap:15px;flex-wrap:wrap}}
 
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
 
-    html {
-      scroll-behavior: smooth;
-    }
+/* Interactive architecture walkthrough */
+.architecture-svg .node{transition:filter .28s ease,opacity .28s ease,stroke-width .28s ease}
+.architecture-svg .node.node-active{stroke:#f2d58a!important;stroke-width:3!important;filter:drop-shadow(0 0 9px #e6c778aa)}
+.architecture-svg .node.node-muted{opacity:.18}
+.architecture-svg .flow-path{stroke-dasharray:7 7;animation:flowDash 1.05s linear infinite;filter:drop-shadow(0 0 3px currentColor)}
+@keyframes flowDash{to{stroke-dashoffset:-28}}
+.architecture-svg .inference-bypass{fill:none;stroke:#52b6ad;stroke-width:2.6;stroke-dasharray:7 5;marker-end:url(#arrA);opacity:0;transition:opacity .25s}
+.architecture-svg.inference .inference-bypass{opacity:1;animation:flowDash 1.05s linear infinite}
+.architecture-svg.inference .text-node,.architecture-svg.inference .text-arrow,.architecture-svg.inference .cross-node{opacity:.16}
+.architecture-svg.inference .aux-arrow{opacity:.22}
+.architecture-svg #flow-dot{fill:#f7e3a3;stroke:#fff4c9;stroke-width:2;filter:drop-shadow(0 0 7px #f4d783);pointer-events:none}
+.diagram-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 10px 4px;border-top:1px solid #25383d;margin-top:8px}
+.mode-switch,.playback-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mode-switch button,.playback-controls button{border:1px solid #40545a;border-radius:6px;padding:8px 11px;background:#111e24;color:#aebdc2;cursor:pointer;font:11px "DM Sans"}
+.mode-switch button.selected,.playback-controls button.primary-control{background:#1b3935;border-color:#68b9ac;color:#dff8f1}
+.playback-controls button:disabled{opacity:.35;cursor:default}
+.pause-option{display:flex;align-items:center;gap:7px;color:#9aabb1;font-size:11px}
+.pause-option input{accent-color:#75cabc}
+.playback-status{width:100%;font:10px "DM Mono";color:#7faaa2;min-height:16px}
+.stage-progress{height:3px;background:#26383e;border-radius:5px;overflow:hidden;margin-top:15px}
+.stage-progress span{display:block;height:100%;width:16.666%;background:#72cabb;transition:width .25s ease}
+@media(max-width:640px){.diagram-controls{align-items:flex-start}.mode-switch,.playback-controls{width:100%}.playback-controls button{flex:1}}
 
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: Inter, Arial, sans-serif;
-      line-height: 1.7;
-    }
-
-    a {
-      color: inherit;
-      text-decoration: none;
-    }
-
-    .container {
-      width: min(1160px, 90%);
-      margin: auto;
-    }
-
-    nav {
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      background: rgba(8, 11, 18, 0.92);
-      backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .nav-inner {
-      min-height: 70px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 20px;
-    }
-
-    .logo {
-      font-size: 1.25rem;
-      font-weight: 800;
-      letter-spacing: 2px;
-      color: var(--accent);
-    }
-
-    .nav-links {
-      display: flex;
-      gap: 25px;
-      flex-wrap: wrap;
-      font-size: 0.9rem;
-      color: var(--muted);
-    }
-
-    .nav-links a:hover {
-      color: var(--accent);
-    }
-
-    .hero {
-      padding: 110px 0 95px;
-      text-align: center;
-      background:
-        radial-gradient(ellipse at 50% 0%, #173c4938, transparent 60%);
-    }
-
-    .eyebrow {
-      color: var(--accent);
-      text-transform: uppercase;
-      letter-spacing: 3px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      margin-bottom: 22px;
-    }
-
-    h1 {
-      font-size: clamp(2.6rem, 7vw, 5.5rem);
-      line-height: 1.08;
-      letter-spacing: -2px;
-      margin-bottom: 24px;
-    }
-
-    .gradient-text {
-      background: linear-gradient(90deg, var(--accent), var(--accent2));
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-    }
-
-    .hero-description {
-      max-width: 760px;
-      margin: 0 auto 32px;
-      color: var(--muted);
-      font-size: 1.12rem;
-    }
-
-    .tag-row {
-      display: flex;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 28px;
-    }
-
-    .tag {
-      padding: 7px 15px;
-      border: 1px solid var(--border);
-      border-radius: 30px;
-      color: #c5d4e5;
-      background: #111c29;
-      font-size: 0.82rem;
-    }
-
-    .section {
-      padding: 85px 0;
-      border-top: 1px solid #1b2735;
-    }
-
-    .section-heading {
-      max-width: 760px;
-      margin-bottom: 38px;
-    }
-
-    .section-heading h2 {
-      font-size: clamp(1.8rem, 4vw, 2.8rem);
-      margin-bottom: 12px;
-    }
-
-    .section-heading p {
-      color: var(--muted);
-    }
-
-    .overview-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 22px;
-    }
-
-    .info-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 15px;
-      padding: 27px;
-    }
-
-    .info-card h3 {
-      color: var(--accent);
-      margin-bottom: 12px;
-    }
-
-    .info-card p {
-      color: var(--muted);
-    }
-
-    /* Architecture */
-
-    .architecture-wrapper {
-      background: #0c131e;
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 25px;
-      overflow: hidden;
-    }
-
-    .architecture-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 15px;
-      flex-wrap: wrap;
-      margin-bottom: 20px;
-    }
-
-    .architecture-top p {
-      color: var(--muted);
-      font-size: 0.9rem;
-    }
-
-    .walk-button,
-    .reset-button {
-      padding: 10px 17px;
-      border-radius: 8px;
-      border: 1px solid var(--accent);
-      background: #122b30;
-      color: var(--accent);
-      cursor: pointer;
-      font-size: 0.9rem;
-      font-weight: 700;
-    }
-
-    .walk-button:hover,
-    .reset-button:hover {
-      background: #1b4146;
-    }
-
-    .svg-scroll {
-      width: 100%;
-      overflow-x: auto;
-    }
-
-    .architecture-svg {
-      display: block;
-      width: 100%;
-      min-width: 760px;
-      height: auto;
-    }
-
-    .arch-node {
-      cursor: pointer;
-      outline: none;
-    }
-
-    .arch-node rect {
-      fill: #152536;
-      stroke: #3b526b;
-      stroke-width: 1.5;
-      rx: 10;
-      transition: 0.25s ease;
-    }
-
-    .arch-node text {
-      fill: #edf3fa;
-      font-size: 14px;
-      text-anchor: middle;
-      pointer-events: none;
-    }
-
-    .arch-node .small-text {
-      fill: #a8bacb;
-      font-size: 10px;
-    }
-
-    .arch-node:hover rect,
-    .arch-node.active rect {
-      fill: #1d4146;
-      stroke: var(--accent);
-      stroke-width: 2.5;
-      filter: drop-shadow(0 0 7px #65d6c455);
-    }
-
-    .arch-node:focus-visible rect {
-      stroke: white;
-      stroke-width: 3;
-    }
-
-    .flow-line {
-      fill: none;
-      stroke: #637a91;
-      stroke-width: 2;
-      stroke-dasharray: 6 5;
-      transition: stroke 0.25s;
-    }
-
-    .flow-line.active {
-      stroke: var(--accent);
-      stroke-width: 3;
-      stroke-dasharray: 8 4;
-      animation: flow 1s linear infinite;
-    }
-
-    @keyframes flow {
-      to {
-        stroke-dashoffset: -24;
-      }
-    }
-
-    .architecture-details {
-      margin-top: 22px;
-      padding: 25px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      min-height: 145px;
-    }
-
-    .architecture-details h3 {
-      color: var(--accent);
-      margin-bottom: 8px;
-    }
-
-    .architecture-details p {
-      color: var(--muted);
-    }
-
-    .detail-hint {
-      margin-top: 12px;
-      font-size: 0.8rem;
-      color: #71859a;
-    }
-
-    /* Methodology */
-
-    .method-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 18px;
-    }
-
-    .method-card {
-      padding: 23px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      border-radius: 13px;
-    }
-
-    .method-card .number {
-      font-size: 1.7rem;
-      font-weight: 800;
-      color: var(--accent);
-      margin-bottom: 8px;
-    }
-
-    .method-card h3 {
-      margin-bottom: 8px;
-    }
-
-    .method-card p {
-      color: var(--muted);
-      font-size: 0.93rem;
-    }
-
-    .classes {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-top: 20px;
-    }
-
-    .class-item {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: var(--surface-light);
-      padding: 12px 20px;
-      color: #dce7f4;
-    }
-
-    footer {
-      padding: 35px 0;
-      border-top: 1px solid var(--border);
-      color: #8192a5;
-      text-align: center;
-      font-size: 0.88rem;
-    }
-
-    @media (max-width: 760px) {
-      .nav-inner {
-        padding: 14px 0;
-        align-items: flex-start;
-        flex-direction: column;
-      }
-
-      .nav-links {
-        gap: 14px;
-        font-size: 0.8rem;
-      }
-
-      .hero {
-        padding: 75px 0;
-      }
-
-      .overview-grid,
-      .method-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .architecture-wrapper {
-        padding: 14px;
-      }
-    }
-  </style>
+</style>
 </head>
-
 <body>
-
-  <nav>
-    <div class="container nav-inner">
-      <a href="#" class="logo">LINGUAFUSE</a>
-
-      <div class="nav-links">
-        <a href="#about">About</a>
-        <a href="#architecture">Architecture</a>
-        <a href="#methodology">Methodology</a>
-        <a href="#outputs">Outputs</a>
-      </div>
-    </div>
-  </nav>
-
-  <header class="hero">
-    <div class="container">
-      <div class="eyebrow">Multimodal Artificial Intelligence</div>
-
-      <h1>
-        Understanding Emotion<br>
-        <span class="gradient-text">Beyond Words</span>
-      </h1>
-
-      <p class="hero-description">
-        LINGUAFUSE explores multimodal speech emotion recognition by
-        combining information from audio and textual representations
-        to understand the emotional content of human communication.
-      </p>
-
-      <div class="tag-row">
-        <span class="tag">Speech Emotion Recognition</span>
-        <span class="tag">Audio Representation Learning</span>
-        <span class="tag">Text-Audio Fusion</span>
-        <span class="tag">Multimodal AI</span>
-      </div>
-    </div>
-  </header>
-
-  <main>
-
-    <section class="section" id="about">
-      <div class="container">
-        <div class="section-heading">
-          <div class="eyebrow">01 / Overview</div>
-          <h2>About the Project</h2>
-          <p>
-            Human emotion is expressed through multiple communication
-            channels. Audio captures vocal characteristics such as
-            pitch, rhythm and intensity, while text provides linguistic
-            and semantic information.
-          </p>
-        </div>
-
-        <div class="overview-grid">
-          <article class="info-card">
-            <h3>The Challenge</h3>
-            <p>
-              Emotion recognition from a single modality can miss
-              important contextual information. Speech signals may
-              communicate emotion through vocal expression even when
-              the words themselves are neutral.
-            </p>
-          </article>
-
-          <article class="info-card">
-            <h3>Our Approach</h3>
-            <p>
-              LINGUAFUSE investigates combining audio and text
-              representations through multimodal feature interaction
-              and fusion to support emotion classification.
-            </p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="architecture">
-      <div class="container">
-        <div class="section-heading">
-          <div class="eyebrow">02 / Model Design</div>
-          <h2>Interactive Architecture</h2>
-          <p>
-            Explore the processing pipeline. Select any block to
-            understand its role in the multimodal architecture.
-          </p>
-        </div>
-
-        <div class="architecture-wrapper">
-
-          <div class="architecture-top">
-            <p>Click on an architecture block to explore it.</p>
-            <div>
-              <button class="walk-button" id="walkButton">
-                ▶ Play walkthrough
-              </button>
-              <button class="reset-button" id="resetButton">
-                Reset
-              </button>
-            </div>
-          </div>
-
-          <div class="svg-scroll">
-            <svg class="architecture-svg"
-                 viewBox="0 0 1000 600"
-                 role="img"
-                 aria-label="Interactive multimodal speech emotion recognition architecture">
-
-              <defs>
-                <marker id="arrow"
-                        markerWidth="10"
-                        markerHeight="10"
-                        refX="8"
-                        refY="3"
-                        orient="auto">
-                  <path d="M0,0 L0,6 L9,3 z" fill="#637a91"/>
-                </marker>
-
-                <marker id="activeArrow"
-                        markerWidth="10"
-                        markerHeight="10"
-                        refX="8"
-                        refY="3"
-                        orient="auto">
-                  <path d="M0,0 L0,6 L9,3 z" fill="#65d6c4"/>
-                </marker>
-              </defs>
-
-              <!-- Input paths -->
-              <path class="flow-line" data-from="audio" data-to="wav2vec"
-                    d="M250 95 L250 145" marker-end="url(#arrow)"/>
-
-              <path class="flow-line" data-from="audio" data-to="emotion2vec"
-                    d="M250 95 L250 230" marker-end="url(#arrow)"/>
-
-              <path class="flow-line" data-from="wav2vec" data-to="conformer"
-                    d="M250 185 L250 280" marker-end="url(#arrow)"/>
-
-              <path class="flow-line" data-from="emotion2vec" data-to="conformer"
-                    d="M250 270 L250 280" marker-end="url(#arrow)"/>
-
-              <path class="flow-line" data-from="text" data-to="textEncoder"
-                    d="M750 95 L750 180" marker-end="url(#arrow)"/>
-
-              <path class="flow-line" data-from="conformer" data-to="crossAttention"
-                    d="M250 335 L250 385 L420 385"
-                    marker-end="url(#arrow)"/>
-
-              <path class="flow-line" data-from="textEncoder" data-to="crossAttention"
-                    d="M750 235 L750 385 L580 385"
-                    marker-end="url(#arrow)"/>
-
-              <path class="flow-line" data-from="crossAttention" data-to="fusion"
-                    d="M500 420 L500 455" marker-end="url(#arrow)"/>
-
-              <path class="flow-line" data-from="fusion" data-to="pooling"
-                    d="M500 505 L500 530" marker-end="url(#arrow)"/>
-
-              <!-- Audio input -->
-              <g class="arch-node" id="audio" tabindex="0" role="button"
-                 aria-label="Audio input">
-                <rect x="130" y="35" width="240" height="60"/>
-                <text x="250" y="60">Audio Input</text>
-                <text x="250" y="78" class="small-text">Speech waveform</text>
-              </g>
-
-              <!-- Text input -->
-              <g class="arch-node" id="text" tabindex="0" role="button"
-                 aria-label="Text input">
-                <rect x="630" y="35" width="240" height="60"/>
-                <text x="750" y="60">Text Input</text>
-                <text x="750" y="78" class="small-text">Transcription / tokens</text>
-              </g>
-
-              <!-- Audio encoders -->
-              <g class="arch-node" id="wav2vec" tabindex="0" role="button"
-                 aria-label="Wav2Vec2 audio encoder">
-                <rect x="130" y="145" width="240" height="50"/>
-                <text x="250" y="175">Wav2Vec2</text>
-              </g>
-
-              <g class="arch-node" id="emotion2vec" tabindex="0" role="button"
-                 aria-label="Emotion2Vec audio representation">
-                <rect x="130" y="220" width="240" height="50"/>
-                <text x="250" y="250">Emotion2Vec (Optional)</text>
-              </g>
-
-              <g class="arch-node" id="conformer" tabindex="0" role="button"
-                 aria-label="Conformer audio processing">
-                <rect x="130" y="280" width="240" height="55"/>
-                <text x="250" y="312">Conformer</text>
-              </g>
-
-              <!-- Text encoder -->
-              <g class="arch-node" id="textEncoder" tabindex="0" role="button"
-                 aria-label="Text encoder">
-                <rect x="630" y="180" width="240" height="55"/>
-                <text x="750" y="212">Text Encoder</text>
-              </g>
-
-              <!-- Fusion -->
-              <g class="arch-node" id="crossAttention" tabindex="0" role="button"
-                 aria-label="Cross attention">
-                <rect x="380" y="385" width="240" height="45"/>
-                <text x="500" y="412">Cross-Attention</text>
-              </g>
-
-              <g class="arch-node" id="fusion" tabindex="0" role="button"
-                 aria-label="Multimodal feature fusion">
-                <rect x="380" y="455" width="240" height="50"/>
-                <text x="500" y="485">Feature Fusion</text>
-              </g>
-
-              <g class="arch-node" id="pooling" tabindex="0" role="button"
-                 aria-label="Attentive pooling">
-                <rect x="380" y="530" width="240" height="45"/>
-                <text x="500" y="557">Attentive Pooling</text>
-              </g>
-
-            </svg>
-          </div>
-
-          <div class="architecture-details" aria-live="polite">
-            <h3 id="detailTitle">Explore the Architecture</h3>
-            <p id="detailDescription">
-              Select any block in the diagram to see its description
-              and understand its role in the pipeline.
-            </p>
-            <div class="detail-hint">
-              Tip: You can also use Tab and Enter to navigate the blocks.
-            </div>
-          </div>
-
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="methodology">
-      <div class="container">
-        <div class="section-heading">
-          <div class="eyebrow">03 / Methodology</div>
-          <h2>Processing Pipeline</h2>
-          <p>
-            The system is organized into feature extraction,
-            multimodal interaction and classification stages.
-          </p>
-        </div>
-
-        <div class="method-grid">
-          <article class="method-card">
-            <div class="number">01</div>
-            <h3>Feature Extraction</h3>
-            <p>
-              Audio and text inputs are represented using their
-              respective feature extraction pathways.
-            </p>
-          </article>
-
-          <article class="method-card">
-            <div class="number">02</div>
-            <h3>Multimodal Interaction</h3>
-            <p>
-              Audio and textual representations are brought together
-              to model complementary information across modalities.
-            </p>
-          </article>
-
-          <article class="method-card">
-            <div class="number">03</div>
-            <h3>Emotion Classification</h3>
-            <p>
-              The fused representation is used to predict the
-              emotional category of the input.
-            </p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="outputs">
-      <div class="container">
-        <div class="section-heading">
-          <div class="eyebrow">04 / Outputs</div>
-          <h2>Emotion Categories</h2>
-          <p>
-            The current project page illustrates four emotion
-            categories. Confirm these labels against your final
-            model configuration.
-          </p>
-        </div>
-
-        <div class="classes">
-          <div class="class-item">Angry</div>
-          <div class="class-item">Happy</div>
-          <div class="class-item">Neutral</div>
-          <div class="class-item">Sad</div>
-        </div>
-      </div>
-    </section>
-
-  </main>
-
-  <footer>
-    <div class="container">
-      LINGUAFUSE · Multimodal Speech Emotion Recognition
-    </div>
-  </footer>
-
-  <script>
-    const descriptions = {
-      audio: {
-        title: "Audio Input",
-        description:
-          "The audio pathway receives the speech signal. Acoustic information can capture vocal expression, including characteristics such as pitch, rhythm and intensity."
-      },
-
-      text: {
-        title: "Text Input",
-        description:
-          "The text pathway receives the linguistic representation of the speech, such as a transcription or token sequence. It provides semantic and contextual information."
-      },
-
-      wav2vec: {
-        title: "Wav2Vec2",
-        description:
-          "Wav2Vec2 is a self-supervised speech representation model. It can extract contextual acoustic representations from raw speech."
-      },
-
-      emotion2vec: {
-        title: "Emotion2Vec",
-        description:
-          "Emotion2Vec is an emotion-oriented speech representation model. If enabled in the implementation, its features can provide complementary information about vocal emotion."
-      },
-
-      conformer: {
-        title: "Conformer",
-        description:
-          "The Conformer architecture combines convolutional operations and attention mechanisms to model local and global information in sequential speech representations."
-      },
-
-      textEncoder: {
-        title: "Text Encoder",
-        description:
-          "The text encoder transforms linguistic input into a feature representation that can be used by the multimodal processing stages."
-      },
-
-      crossAttention: {
-        title: "Cross-Attention",
-        description:
-          "Cross-attention enables one modality to use information from another modality when forming contextual representations. The exact direction and implementation should match the model code."
-      },
-
-      fusion: {
-        title: "Feature Fusion",
-        description:
-          "The fusion stage combines information from audio and text representations into a multimodal feature representation."
-      },
-
-      pooling: {
-        title: "Attentive Pooling",
-        description:
-          "Attentive pooling aggregates feature information across the sequence, allowing the model to form a compact representation for downstream prediction."
-      }
-    };
-
-    const nodes = Array.from(
-      document.querySelectorAll(".arch-node")
-    );
-
-    const lines = Array.from(
-      document.querySelectorAll(".flow-line")
-    );
-
-    const title = document.getElementById("detailTitle");
-    const description = document.getElementById("detailDescription");
-
-    function selectNode(nodeId) {
-      const info = descriptions[nodeId];
-      if (!info) return;
-
-      nodes.forEach(node => {
-        node.classList.toggle("active", node.id === nodeId);
-      });
-
-      lines.forEach(line => {
-        const connected =
-          line.dataset.from === nodeId ||
-          line.dataset.to === nodeId;
-
-        line.classList.toggle("active", connected);
-        line.setAttribute(
-          "marker-end",
-          connected ? "url(#activeArrow)" : "url(#arrow)"
-        );
-      });
-
-      title.textContent = info.title;
-      description.textContent = info.description;
-    }
-
-    nodes.forEach(node => {
-      node.addEventListener("click", () => {
-        stopWalkthrough();
-        selectNode(node.id);
-      });
-
-      node.addEventListener("keydown", event => {
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          stopWalkthrough();
-          selectNode(node.id);
-        }
-      });
-    });
-
-    const walkthroughOrder = [
-      "audio",
-      "wav2vec",
-      "emotion2vec",
-      "conformer",
-      "text",
-      "textEncoder",
-      "crossAttention",
-      "fusion",
-      "pooling"
-    ];
-
-    let walkthroughIndex = 0;
-    let walkthroughTimer = null;
-
-    function stopWalkthrough() {
-      if (walkthroughTimer) {
-        clearInterval(walkthroughTimer);
-        walkthroughTimer = null;
-      }
-
-      document.getElementById("walkButton").textContent =
-        "▶ Play walkthrough";
-    }
-
-    document.getElementById("walkButton").addEventListener("click", () => {
-      if (walkthroughTimer) {
-        stopWalkthrough();
-        return;
-      }
-
-      walkthroughIndex = 0;
-
-      document.getElementById("walkButton").textContent =
-        "Ⅱ Pause walkthrough";
-
-      selectNode(walkthroughOrder[walkthroughIndex]);
-
-      walkthroughTimer = setInterval(() => {
-        walkthroughIndex++;
-
-        if (walkthroughIndex >= walkthroughOrder.length) {
-          stopWalkthrough();
-          return;
-        }
-
-        selectNode(walkthroughOrder[walkthroughIndex]);
-      }, 1800);
-    });
-
-    document.getElementById("resetButton").addEventListener("click", () => {
-      stopWalkthrough();
-
-      nodes.forEach(node => node.classList.remove("active"));
-
-      lines.forEach(line => {
-        line.classList.remove("active");
-        line.setAttribute("marker-end", "url(#arrow)");
-      });
-
-      title.textContent = "Explore the Architecture";
-      description.textContent =
-        "Select any block in the diagram to see its description and understand its role in the pipeline.";
-    });
-  </script>
-
-</body>
-</html>
+<header class="topbar"><a class="brand" href="#top"><span class="brand-mark">LF</span><span>LINGUA<span class="brand-light">FUSE</span></span></a>
+<nav><a href="#overview">Overview</a><a href="#architecture">Architecture</a><a href="#method">Method</a><a href="#experiments">Experiments</a><a href="#code">Code</a></nav>
+<a class="top-link" href="https://github.com/" target="_blank" rel="noreferrer">GitHub repository ↗</a><button class="menu" aria-label="Open navigation">☰</button></header>
+<main id="top">
+<section class="hero">
+  <div class="hero-grid"></div><div class="hero-content">
+    <div class="eyebrow"><span class="pulse"></span> RESEARCH PROJECT · SPEECH + LANGUAGE AI</div>
+    <h1>Understanding emotion<br>in <em>spoken language.</em></h1>
+    <p class="hero-copy">LINGUAFUSE is a multimodal speech emotion recognition framework that brings together acoustic representations, transcript semantics and paralinguistic supervision—with adaptive fusion designed to handle imperfect text.</p>
+    <div class="hero-actions"><a class="btn primary" href="#architecture">Explore the architecture <span>↓</span></a><a class="btn secondary" href="#method">How it works</a></div>
+    <div class="hero-tags"><span>Wav2Vec2</span><span>Emotion2Vec</span><span>Conformer</span><span>Cross-attention</span><span>Reliability-aware fusion</span></div>
+  </div>
+  <div class="hero-art"><div class="orb orb-a"></div><div class="orb orb-b"></div><div class="signal-card"><div class="signal-head"><span>INPUT SIGNAL</span><span class="live-dot">● PROCESSING</span></div><div class="waveform" aria-label="Decorative audio waveform"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="signal-bottom"><span>Audio stream</span><span>16 kHz · mono</span></div></div>
+  <div class="emotion-card"><span class="mini-label">PREDICTED LABEL SPACE</span><div class="emotion-row"><b class="ang">01</b><span>Angry</span><small>ANG</small></div><div class="emotion-row"><b class="hap">02</b><span>Happy</span><small>HAP</small></div><div class="emotion-row active"><b class="neu">03</b><span>Neutral</span><small>NEU</small></div><div class="emotion-row"><b class="sad">04</b><span>Sad</span><small>SAD</small></div></div>
+  </div>
+</section>
+<section class="stats-strip">
+ <div><strong>5,531</strong><span>IEMOCAP utterances</span></div><div><strong>4</strong><span>emotion categories</span></div><div><strong>5-fold</strong><span>session-wise evaluation</span></div><div><strong>3</strong><span>auxiliary learning signals</span></div>
+</section>
+<section class="section intro" id="overview"><div class="section-kicker">01 / PROJECT OVERVIEW</div><div class="two-col"><div><h2>Emotion is more than<br><em>what is said.</em></h2></div><div><p class="lead">A transcript can reveal lexical meaning, while the voice carries prosody, intensity, rhythm and other paralinguistic cues. LINGUAFUSE models both streams and learns how to combine them.</p><p>The implementation supports audio-only inference, audio–text interaction, and two fusion strategies: a learned feature gate and a reliability-aware weighting module. Auxiliary objectives encourage useful temporal, affective and discriminative representations.</p></div></div>
+<div class="feature-grid"><article class="feature"><span class="feature-icon">〰</span><h3>Acoustic understanding</h3><p>Self-supervised speech representations are projected, optionally enriched with Emotion2Vec features, then contextualised by a Conformer.</p></article><article class="feature"><span class="feature-icon">Aa</span><h3>Transcript context</h3><p>A text encoder provides contextual token representations. Bidirectional cross-attention lets audio and text exchange information.</p></article><article class="feature"><span class="feature-icon">◈</span><h3>Adaptive combination</h3><p>Fusion can learn a feature-wise gate or estimate modality weights using confidence and transcript–audio consistency cues.</p></article><article class="feature"><span class="feature-icon">◎</span><h3>Affect-aware learning</h3><p>CTC, VAD regression and supervised contrastive losses provide additional training signals beyond emotion classification.</p></article></div>
+</section>
+<section class="section architecture" id="architecture"><div class="section-kicker">02 / MODEL ARCHITECTURE</div><div class="section-heading"><h2>Two modalities.<br><em>One fused representation.</em></h2></div>
+<div class="diagram-shell"><div class="diagram-toolbar"><span><i class="dot-a"></i> AUDIO PATH</span><span><i class="dot-t"></i> TEXT PATH</span><span><i class="dot-f"></i> FUSION + OUTPUT</span><span class="diagram-note">Conceptual data flow · not to scale</span></div>
+<svg class="architecture-svg" viewBox="0 0 1120 860" role="img" aria-label="LINGUAFUSE architecture showing audio and transcript encoders, bidirectional cross-attention, modality pooling, adaptive fusion and prediction heads.">
+<defs><marker id="arrA" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="#52b6ad" stroke-width="1.5"/></marker><marker id="arrT" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="#b39be9" stroke-width="1.5"/></marker><marker id="arrF" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="#e3b66d" stroke-width="1.5"/></marker></defs>
+<rect x="18" y="18" width="500" height="820" rx="16" class="lane audio-lane"/><rect x="602" y="18" width="500" height="820" rx="16" class="lane text-lane"/>
+<text x="44" y="52" class="lane-title audio-title">AUDIO ENCODER</text><text x="628" y="52" class="lane-title text-title">TRANSCRIPT ENCODER</text>
+<rect x="160" y="78" width="220" height="54" rx="10" class="node audio-node"/><text x="270" y="101" text-anchor="middle" class="node-title">Raw waveform</text><text x="270" y="119" text-anchor="middle" class="node-sub">mono · resample to 16 kHz</text>
+<path d="M270 132 V153" class="audio-arrow" marker-end="url(#arrA)"/>
+<rect x="160" y="157" width="220" height="60" rx="10" class="node audio-node"/><text x="270" y="181" text-anchor="middle" class="node-title">Wav2Vec2 backbone</text><text x="270" y="200" text-anchor="middle" class="node-sub">learned mixture of hidden layers</text>
+<path d="M270 217 V238" class="audio-arrow" marker-end="url(#arrA)"/>
+<rect x="92" y="242" width="356" height="58" rx="10" class="node audio-node"/><text x="270" y="265" text-anchor="middle" class="node-title">Projection + optional Emotion2Vec</text><text x="270" y="284" text-anchor="middle" class="node-sub">frame interpolation · project · add</text>
+<path d="M270 300 V321" class="audio-arrow" marker-end="url(#arrA)"/>
+<rect x="160" y="325" width="220" height="58" rx="10" class="node audio-node"/><text x="270" y="348" text-anchor="middle" class="node-title">Conformer stack</text><text x="270" y="367" text-anchor="middle" class="node-sub">temporal context modelling</text>
+<path d="M270 383 V408" class="audio-arrow" marker-end="url(#arrA)"/>
+<rect x="160" y="412" width="220" height="54" rx="10" class="node audio-node"/><text x="270" y="435" text-anchor="middle" class="node-title">Audio sequence A</text><text x="270" y="452" text-anchor="middle" class="node-sub">contextual frame features</text>
+<path d="M380 439 H460 V520 H510" class="audio-arrow" marker-end="url(#arrA)"/>
+<rect x="920" y="78" width="150" height="58" rx="9" class="node aux-node"/><text x="995" y="102" text-anchor="middle" class="node-title">CTC head</text><text x="995" y="121" text-anchor="middle" class="node-sub">character logits</text>
+<path d="M380 353 H490 V107 H920" class="aux-arrow" stroke-dasharray="4 4" marker-end="url(#arrF)"/>
+<rect x="650" y="78" width="220" height="54" rx="10" class="node text-node"/><text x="760" y="101" text-anchor="middle" class="node-title">Transcript</text><text x="760" y="119" text-anchor="middle" class="node-sub">reference or ASR hypothesis</text>
+<path d="M760 132 V153" class="text-arrow" marker-end="url(#arrT)"/>
+<rect x="650" y="157" width="220" height="60" rx="10" class="node text-node"/><text x="760" y="181" text-anchor="middle" class="node-title">Text encoder</text><text x="760" y="200" text-anchor="middle" class="node-sub">contextual token embeddings</text>
+<path d="M760 217 V238" class="text-arrow" marker-end="url(#arrT)"/>
+<rect x="650" y="242" width="220" height="58" rx="10" class="node text-node"/><text x="760" y="265" text-anchor="middle" class="node-title">Text projection</text><text x="760" y="284" text-anchor="middle" class="node-sub">LayerNorm + linear projection</text>
+<path d="M760 300 V408 H610 V500" class="text-arrow" marker-end="url(#arrT)"/>
+<rect x="510" y="500" width="220" height="66" rx="10" class="node cross-node"/><text x="620" y="526" text-anchor="middle" class="node-title">Bidirectional cross-attention</text><text x="620" y="546" text-anchor="middle" class="node-sub">audio ↔ text interaction</text>
+<path d="M510 533 H270 V584" class="audio-arrow" marker-end="url(#arrA)"/><path d="M730 533 H840 V584" class="text-arrow" marker-end="url(#arrT)"/>
+<rect x="150" y="588" width="240" height="55" rx="10" class="node audio-node"/><text x="270" y="611" text-anchor="middle" class="node-title">Attentive statistics pool</text><text x="270" y="630" text-anchor="middle" class="node-sub">weighted mean + standard deviation</text>
+<rect x="720" y="588" width="240" height="55" rx="10" class="node text-node"/><text x="840" y="611" text-anchor="middle" class="node-title">Mask-aware mean pool</text><text x="840" y="630" text-anchor="middle" class="node-sub">average over valid text tokens</text>
+<path d="M270 643 V665 H560 V682" class="audio-arrow" marker-end="url(#arrA)"/><path d="M840 643 V665 H560" class="text-arrow" marker-end="url(#arrT)"/>
+<rect x="430" y="682" width="260" height="48" rx="9" class="node fusion-node"/><text x="560" y="701" text-anchor="middle" class="node-title">Adaptive fusion + LayerNorm</text><text x="560" y="719" text-anchor="middle" class="node-sub">gate or reliability-weighted blend</text>
+<path d="M560 730 V750" class="fusion-arrow" marker-end="url(#arrF)"/>
+<path d="M560 750 H245 V765 M560 750 V765 M560 750 H875 V765" class="fusion-arrow" marker-end="url(#arrF)"/>
+<rect x="130" y="765" width="230" height="58" rx="9" class="node fusion-node"/><text x="245" y="789" text-anchor="middle" class="node-title">Emotion classifier</text><text x="245" y="808" text-anchor="middle" class="node-sub">4-way logits: ang · hap · neu · sad</text>
+<rect x="445" y="765" width="230" height="58" rx="9" class="node aux-node"/><text x="560" y="789" text-anchor="middle" class="node-title">VAD regression head</text><text x="560" y="808" text-anchor="middle" class="node-sub">valence · arousal · dominance</text>
+<rect x="760" y="765" width="230" height="58" rx="9" class="node aux-node"/><text x="875" y="789" text-anchor="middle" class="node-title">SupCon projection head</text><text x="875" y="808" text-anchor="middle" class="node-sub">128-D contrastive embedding</text>
+<text x="44" y="842" class="tiny-label">OPTIONAL E2V FEATURES ARE ADDED TO PROJECTED SSL FEATURES · TEXT CAN BE DROPPED FOR AUDIO-ONLY INFERENCE</text>
+<path class="inference-bypass" d="M380 439 H410 V615 H390" />
+<circle id="flow-dot" r="6" cx="270" cy="132" />
+</svg>
+<div class="diagram-foot"><span>Solid arrows = main forward path</span><span>Dashed arrow = auxiliary CTC branch</span><span>Exact components depend on configuration flags</span></div>
+<div class="diagram-controls" aria-label="Architecture animation controls">
+  <div class="mode-switch" role="group" aria-label="Execution mode"><span class="mini-label">VIEW</span><button type="button" class="selected" id="training-mode">Training</button><button type="button" id="inference-mode">Audio-only inference</button></div>
+  <div class="playback-controls"><button type="button" class="primary-control" id="play-walkthrough">▶ Play walkthrough</button><button type="button" id="pause-walkthrough" disabled>Ⅱ Pause</button><label class="pause-option"><input type="checkbox" id="pause-each-stage" checked> Pause at each stage</label></div>
+  <div class="playback-status" id="playback-status" aria-live="polite">Training view · Stage 1 of 6 · Select a stage or play the walkthrough.</div>
+</div></div>
+<div class="stage-explorer"><div class="stage-list"><button class="stage active" data-stage="0"><b>01</b><span>Audio representation</span><small>Wav2Vec2 + Emotion2Vec</small></button><button class="stage" data-stage="1"><b>02</b><span>Temporal modelling</span><small>Conformer + CTC</small></button><button class="stage" data-stage="2"><b>03</b><span>Text representation</span><small>Text encoder</small></button><button class="stage" data-stage="3"><b>04</b><span>Cross-modal interaction</span><small>Bidirectional attention</small></button><button class="stage" data-stage="4"><b>05</b><span>Adaptive fusion</span><small>Gate / reliability weights</small></button><button class="stage" data-stage="5"><b>06</b><span>Prediction + supervision</span><small>Classifier + auxiliary heads</small></button></div>
+<div class="stage-detail"><div class="stage-number" id="stage-number">STAGE 01</div><h3 id="stage-title">Build a rich acoustic sequence</h3><p id="stage-description">The waveform is passed through a pretrained self-supervised speech backbone. A learnable softmax over hidden layers combines its hidden states. The result is layer-normalised and projected into the shared model dimension.</p><div class="stage-output"><span>OUTPUT</span><strong id="stage-output">Frame-level acoustic features A ∈ Rᵀˣᴰ</strong></div><div class="stage-progress" aria-label="Walkthrough progress"><span id="stage-progress-fill"></span></div><div class="stage-controls"><button id="prev-stage" disabled>← Previous</button><button id="next-stage">Next stage →</button></div></div></div>
+</section>
+<section class="section method" id="method"><div class="section-kicker">03 / METHOD DETAILS</div><h2>How the information<br><em>moves through the model.</em></h2>
+<div class="method-steps">
+<article><div class="step-no">A</div><div><h3>Audio preprocessing and encoding</h3><p>Waveforms are converted to mono, resampled to 16 kHz and normalised. Wav2Vec2 hidden states are combined using learnable layer weights. If enabled, cached Emotion2Vec frame features are linearly interpolated to the speech encoder's frame length, projected and added to the acoustic sequence.</p><code>audio = ssl_projection + emotion2vec_projection</code></div></article>
+<article><div class="step-no">B</div><div><h3>Temporal context and CTC branch</h3><p>A Conformer models long-range context and local temporal structure. A character-level CTC head branches from the audio sequence. Its training target is generated from the transcript after text normalisation and character encoding.</p><code>CTC vocabulary: blank, space, apostrophe, A–Z</code></div></article>
+<article><div class="step-no">C</div><div><h3>Transcript encoding and cross-attention</h3><p>The transcript is encoded into contextual token embeddings and projected to the same dimension as audio. Audio-to-text and text-to-audio multi-head attention update both streams with residual connections and layer normalisation. An optional coarse monotonic alignment prior biases attention toward similar relative positions; it is not a forced alignment.</p><code>A′ = LN(A + CrossAttn(A, T)) · T′ = LN(T + CrossAttn(T, A))</code></div></article>
+<article><div class="step-no">D</div><div><h3>Adaptive fusion</h3><p>In gate mode, a sigmoid gate produces a feature-wise blend of pooled audio and text. In reliability mode, separate unimodal emotion heads provide confidence cues; additional features include normalised predictive entropy, maximum probability, CTC transcript cost, transcript length/emptiness and audio duration. A small MLP predicts two modality weights with softmax.</p><code>F = wₐ · Aₚ + wₜ · Tₚ</code></div></article>
+<article><div class="step-no">E</div><div><h3>Prediction and auxiliary heads</h3><p>The fused embedding is normalised and sent to the emotion classifier. Parallel heads predict VAD values and a 128-dimensional contrastive embedding. The model also retains CTC logits for transcript supervision.</p><code>Outputs: emotion logits · embedding · VAD · SupCon · CTC</code></div></article>
+</div>
+<div class="loss-panel"><div><span class="section-kicker">MULTI-OBJECTIVE TRAINING</span><h3>One representation,<br>multiple learning signals.</h3><p>The training objective combines emotion classification with optional auxiliary terms. Their weights are configuration-controlled.</p></div><div class="loss-list"><div><b>Cross-entropy</b><span>Primary four-class emotion objective</span><small>CE</small></div><div><b>CTC loss</b><span>Character sequence consistency with transcript</span><small>λCTC</small></div><div><b>VAD regression</b><span>Valence · arousal · dominance (masked MSE)</span><small>λVAD</small></div><div><b>Supervised contrastive</b><span>Label-based or VAD-aware embedding structure</span><small>λSC</small></div><div><b>Unimodal CE</b><span>Optional audio/text expert supervision in reliability mode</span><small>λUNI</small></div></div></div>
+</section>
+<section class="section experiments" id="experiments"><div class="section-kicker">04 / DATA & EXPERIMENTS</div><div class="section-heading"><h2>Evaluation snapshot</h2><p>Values below are transcribed from the supplied <code>full_main.log</code> and <code>manifest.csv</code>. They describe that run, not a claim of state-of-the-art performance.</p></div>
+<div class="results-grid"><div class="result-main"><span class="mini-label">MULTIMODAL · FIVE SESSION-WISE FOLDS</span><div class="big-metric">76.65<span>%</span></div><p>Weighted Accuracy (WA)</p><div class="metric-pairs"><div><strong>77.40%</strong><span>Unweighted Accuracy</span></div><div><strong>76.43%</strong><span>Weighted F1</span></div></div></div><div class="result-side"><h3>Audio-only inference</h3><p>Same trained model, transcript branch disabled at inference.</p><div class="bar-metric"><div><span>WA</span><b>71.24 ± 5.09%</b></div><i><u style="width:71.24%"></u></i></div><div class="bar-metric"><div><span>UA</span><b>71.71 ± 6.30%</b></div><i><u style="width:71.71%"></u></i></div><div class="bar-metric"><div><span>Weighted F1</span><b>70.83 ± 5.74%</b></div><i><u style="width:70.83%"></u></i></div><p class="fineprint">Five-fold mean ± standard deviation. Multimodal: WA 76.65 ± 2.08, UA 77.40 ± 2.80, WF1 76.43 ± 2.33. Audio-only: WA 71.24 ± 5.09, UA 71.71 ± 6.30, WF1 70.83 ± 5.74.</p></div></div>
+<div class="dataset"><div><span class="section-kicker">DATASET</span><h3>IEMOCAP</h3><p>The provided manifest contains 5,531 utterances mapped to four emotion classes. Session-wise splitting uses one session for testing, the next cyclic session for validation, and the remaining three for training.</p></div><div class="class-bars"><div><span>Neutral</span><i><u style="width:100%"></u></i><b>1,708</b></div><div><span>Happy</span><i><u style="width:95.8%"></u></i><b>1,636</b></div><div><span>Angry</span><i><u style="width:64.6%"></u></i><b>1,103</b></div><div><span>Sad</span><i><u style="width:63.5%"></u></i><b>1,084</b></div></div></div>
+
+</section>
+<section class="section code-section" id="code"><div class="section-kicker">05 / CODEBASE TOUR</div><h2>Where each part<br><em>lives in the repository.</em></h2><div class="file-grid">
+<div class="file-item"><code>ser/model.py</code><h3>Network definition</h3><p>Backbones, feature projection, Conformer, cross-attention, fusion and prediction heads.</p></div>
+<div class="file-item"><code>ser/data.py</code><h3>Data pipeline</h3><p>Waveform loading, resampling, augmentation, cached features, tokenisation and batch collation.</p></div>
+<div class="file-item"><code>ser/losses.py</code><h3>Learning objectives</h3><p>CTC, VAD regression, supervised contrastive and VAD-aware contrastive losses.</p></div>
+<div class="file-item"><code>ser/train.py</code><h3>Training protocol</h3><p>Session-wise folds, optimisation, validation, checkpoint selection and result summaries.</p></div>
+<div class="file-item"><code>ser/evaluate.py</code><h3>Cross-corpus evaluation</h3><p>Ensemble inference, zero-shot metrics and optional few-shot class prototypes.</p></div>
+<div class="file-item"><code>scripts/</code><h3>Data + experiments</h3><p>Manifest construction, feature extraction, Whisper transcription, ablations and result collection.</p></div>
+</div>
+<div class="install"><div><span class="section-kicker">GET STARTED</span><h3>Run the project locally</h3><p>Install the environment and prepare the manifest, audio files, feature cache and configuration before launching training.</p></div><pre><code># Clone your repository
+git clone &lt;YOUR_REPOSITORY_URL&gt;
+cd LINGUAFUSE
+
+# Build an IEMOCAP manifest
+python scripts/build_iemocap_manifest.py \
+  --root /path/to/IEMOCAP_full_release
+
+# Run five-fold training
+python -m ser.train --config configs/default.yaml</code></pre></div>
+
+</section>
+<section class="section future"><div class="section-kicker">06 / RESEARCH DIRECTIONS</div><h2>Designed for <em>robust multimodal learning.</em></h2><p>The current codebase exposes several research axes that can be evaluated systematically: robustness to ASR corruption, modality reliability, alignment priors, auxiliary affective supervision, and transfer to unseen corpora.</p><div class="chips"><span>ASR noise robustness</span><span>Modality ablations</span><span>VAD-aware representation</span><span>Cross-corpus transfer</span><span>Few-shot adaptation</span></div></section>
+</main>
+<footer><a class="brand" href="#top"><span class="brand-mark">LF</span><span>LINGUA<span class="brand-light">FUSE</span></span></a><span>Multimodal Speech Emotion Recognition</span><a href="#top">Back to top ↑</a></footer>
+<script>
+const stages=[
+{title:"Build a rich acoustic sequence",desc:"The waveform is passed through a pretrained self-supervised speech backbone. A learnable softmax over hidden layers combines its hidden states. The result is layer-normalised and projected into the shared model dimension. When enabled, Emotion2Vec frame features are interpolated to the speech frame rate, projected and added.",out:"Frame-level acoustic features A ∈ Rᵀˣᴰ",nodes:[0,1,2],paths:[0,1]},
+{title:"Model temporal structure",desc:"A Conformer stack contextualises the acoustic sequence. A character-level CTC head branches from the Conformer output and is trained against the normalised transcript. The CTC branch also supplies transcript-consistency information to reliability-aware fusion.",out:"Contextual audio sequence + CTC character logits",nodes:[3,4,5],paths:[2,3,5]},
+{title:"Encode transcript semantics",desc:"The supplied transcript or ASR transcript is tokenised and passed through a pretrained text encoder. Its hidden states are projected into the same feature dimension as audio. Padding masks are retained for attention and pooling.",out:"Contextual text tokens T ∈ Rᴸˣᴰ",nodes:[6,7,8],paths:[6,7,8]},
+{title:"Let both modalities exchange context",desc:"Two multi-head attention modules update the audio and text streams: audio queries text, and text queries audio. Residual connections and layer normalisation produce updated sequences. Optional guided attention adds a soft monotonic relative-position prior; it is not a forced alignment.",out:"Updated audio A′ and text T′ representations",nodes:[9],paths:[4,8,9,10]},
+{title:"Adapt to modality quality",desc:"The model supports a feature-wise sigmoid gate or a reliability-aware two-way softmax. Reliability mode uses unimodal class confidence, entropy, maximum probability, CTC transcript cost, transcript length/emptiness and audio duration to estimate the contribution of each modality.",out:"Fused utterance representation F = wₐAₚ + wₜTₚ",nodes:[10,11,12],paths:[9,10,11,12]},
+{title:"Predict emotion and learn auxiliary structure",desc:"Attentive statistics pooling forms the audio utterance representation; the text stream uses mask-aware mean pooling. The fused embedding feeds a four-class emotion classifier, a VAD regression head and a 128-D contrastive projection. CTC remains an auxiliary sequence objective.",out:"Angry · Happy · Neutral · Sad + VAD / SupCon / CTC",nodes:[13,14,15],paths:[13,14]}
+];
+const svg=document.querySelector('.architecture-svg');
+const nodeEls=[...svg.querySelectorAll('rect.node')];
+const pathEls=[...svg.querySelectorAll('path.audio-arrow,path.text-arrow,path.fusion-arrow,path.aux-arrow')];
+const dot=document.getElementById('flow-dot');
+const statusEl=document.getElementById('playback-status');
+const pauseEach=document.getElementById('pause-each-stage');
+let current=0, mode='training', timer=null, animFrame=null, dotPath=null, dotStart=0, isPlaying=false, pausedAtStop=false;
+const buttons=[...document.querySelectorAll('.stage')];
+const inferenceCopy={
+  0:{title:'Build the acoustic representation',desc:'Audio-only inference begins with the waveform, Wav2Vec2 representation and optional Emotion2Vec features. The projected acoustic frames continue through the Conformer.',out:'Frame-level acoustic features A ∈ Rᵀˣᴰ'},
+  1:{title:'Contextualise audio features',desc:'The Conformer models temporal context. The CTC head is an auxiliary training branch; it is not needed to produce the audio-only emotion prediction.',out:'Contextual audio sequence A′'},
+  2:{title:'Transcript branch bypassed',desc:'Audio-only inference does not require a reference transcript or ASR hypothesis. The transcript encoder and text projection are inactive in this view.',out:'No text tokens are supplied'},
+  3:{title:'Skip cross-modal attention',desc:'With no transcript representation available, bidirectional audio↔text attention is bypassed. The acoustic sequence is routed directly to attentive statistics pooling.',out:'Audio sequence routed to audio pooling'},
+  4:{title:'Use the available audio modality',desc:'The audio sequence is pooled into an utterance representation. The text pooling branch is inactive, so the available audio representation is carried forward without text fusion.',out:'Audio-only utterance representation'},
+  5:{title:'Predict emotion from audio',desc:'The audio-only representation is used for the emotion prediction. Training-only auxiliary signals such as CTC and supervised contrastive learning are not required for this inference pass.',out:'Angry · Happy · Neutral · Sad'}
+};
+function setMode(next){mode=next;document.getElementById('training-mode').classList.toggle('selected',mode==='training');document.getElementById('inference-mode').classList.toggle('selected',mode==='inference');svg.classList.toggle('inference',mode==='inference');showStage(current);}
+function stopDot(){if(animFrame)cancelAnimationFrame(animFrame);animFrame=null;dotPath=null;}
+function animatePath(path){stopDot();if(!path||!path.getTotalLength)return;dotPath=path;const length=path.getTotalLength();dotStart=performance.now();function tick(now){if(!dotPath||!isPlaying)return;const progress=((now-dotStart)%2200)/2200;const pt=dotPath.getPointAtLength(progress*length);dot.setAttribute('cx',pt.x);dot.setAttribute('cy',pt.y);animFrame=requestAnimationFrame(tick);}isPlaying && (animFrame=requestAnimationFrame(tick));}
+function stagePath(stage){let indices=stage.paths;if(mode==='inference'){if(current===0)indices=[0,1];if(current===1)indices=[2,3];if(current===2)indices=[];if(current===3)indices=[];if(current===4)indices=[11];if(current===5)indices=[13,14];}return indices.map(i=>pathEls[i]).filter(Boolean);}
+function showStage(i){current=Math.max(0,Math.min(stages.length-1,i));const stage=stages[current];buttons.forEach((b,j)=>b.classList.toggle('active',j===current));nodeEls.forEach((el,j)=>{el.classList.toggle('node-active',stage.nodes.includes(j));el.classList.toggle('node-muted',mode==='inference'&&([6,7,8,9,11].includes(j)));});pathEls.forEach((el,j)=>{el.classList.remove('flow-path');el.style.opacity='';});
+ const activePaths=stagePath(stage);activePaths.forEach(p=>p.classList.add('flow-path'));
+ if(mode==='inference'){if(current===0)[0,1].forEach(j=>pathEls[j]?.classList.add('flow-path'));if(current===1)[2,3].forEach(j=>pathEls[j]?.classList.add('flow-path'));if(current===4){pathEls[11]?.classList.add('flow-path');}}
+ const copy=mode==='inference'?inferenceCopy[current]:stage;document.getElementById('stage-number').textContent=`STAGE 0${current+1} · ${mode==='training'?'TRAINING':'AUDIO-ONLY INFERENCE'}`;document.getElementById('stage-title').textContent=copy.title;document.getElementById('stage-description').textContent=copy.desc;document.getElementById('stage-output').textContent=copy.out;document.getElementById('prev-stage').disabled=current===0;document.getElementById('next-stage').disabled=current===stages.length-1;document.getElementById('stage-progress-fill').style.width=`${((current+1)/stages.length)*100}%`;
+ const path=activePaths[0]||(mode==='inference'&&current===3?svg.querySelector('.inference-bypass'):null);if(path&&isPlaying)animatePath(path);else{stopDot();if(path){const pt=path.getPointAtLength(0);dot.setAttribute('cx',pt.x);dot.setAttribute('cy',pt.y);}}
+ statusEl.textContent=`${mode==='training'?'Training':'Audio-only inference'} view · Stage ${current+1} of ${stages.length}${pausedAtStop?' · Paused at stage':''}.`;
+}
+function stopPlayback(message){if(timer)clearTimeout(timer);timer=null;isPlaying=false;stopDot();document.getElementById('play-walkthrough').disabled=false;document.getElementById('pause-walkthrough').disabled=true;if(message)statusEl.textContent=message;}
+function scheduleNext(){if(!isPlaying)return;timer=setTimeout(()=>{if(!isPlaying)return;if(pauseEach.checked){pausedAtStop=true;stopPlayback(`${mode==='training'?'Training':'Audio-only inference'} · Paused at stage ${current+1}. Press Play to continue to the next stage.`);return;}if(current===stages.length-1){stopPlayback('Walkthrough complete. Press Play to replay from stage 1.');return;}showStage(current+1);scheduleNext();},2600);}
+function play(){if(isPlaying)return;if(current===stages.length-1){showStage(0);}else if(pausedAtStop){showStage(current+1);}pausedAtStop=false;isPlaying=true;document.getElementById('play-walkthrough').disabled=true;document.getElementById('pause-walkthrough').disabled=false;statusEl.textContent=`Playing ${mode==='training'?'training':'audio-only inference'} walkthrough · Stage ${current+1}.`;const paths=stagePath(stages[current]);animatePath(paths[0]||(mode==='inference'&&current===3?svg.querySelector('.inference-bypass'):null));scheduleNext();}
+document.getElementById('play-walkthrough').addEventListener('click',play);
+document.getElementById('pause-walkthrough').addEventListener('click',()=>{pausedAtStop=true;stopPlayback(`Paused at stage ${current+1}. Press Play to continue.`);});
+document.getElementById('training-mode').addEventListener('click',()=>{stopPlayback();pausedAtStop=false;setMode('training');});
+document.getElementById('inference-mode').addEventListener('click',()=>{stopPlayback();pausedAtStop=false;setMode('inference');});
+buttons.forEach((b,i)=>b.addEventListener('click',()=>{stopPlayback();pausedAtStop=false;showStage(i);}));
+document.getElementById('prev-stage').addEventListener('click',()=>{stopPlayback();pausedAtStop=false;showStage(Math.max(0,current-1));});
+document.getElementById('next-stage').addEventListener('click',()=>{stopPlayback();pausedAtStop=false;showStage(Math.min(stages.length-1,current+1));});
+showStage(0);
+document.querySelector(".menu").addEventListener("click",()=>document.querySelector(".topbar").classList.toggle("nav-open"));document.querySelectorAll("nav a").forEach(a=>a.addEventListener("click",()=>document.querySelector(".topbar").classList.remove("nav-open")));
+
+</script>
+</body></html>
