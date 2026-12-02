@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!-- <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -111,4 +111,263 @@ python -m ser.train --config configs/default.yaml</code></pre></div>
 </main>
 <footer><a class="brand" href="#top"><span class="brand-mark">LF</span><span>LINGUA<span class="brand-light">FUSE</span></span></a><span>Multimodal Speech Emotion Recognition</span><a href="#top">Back to top ↑</a></footer>
 <script src="script.js"></script>
-</body></html>
+</body></html> -->
+
+
+
+
+
+
+const architectureData = {
+  audio: {
+    title: "Audio Input",
+    description: "The speech waveform supplied to the audio processing branch.",
+    input: "Raw speech waveform",
+    operation: "Audio preprocessing and feature preparation.",
+    output: "Audio signal for representation learning."
+  },
+
+  text: {
+    title: "Text Input",
+    description: "The linguistic information associated with the spoken utterance.",
+    input: "Transcript or token sequence",
+    operation: "Tokenization and preparation for the text encoder.",
+    output: "Text tokens."
+  },
+
+  wav2vec: {
+    title: "Wav2Vec2 Encoder",
+    description: "Learns contextual speech representations from the audio signal.",
+    input: "Speech waveform",
+    operation: "Self-supervised speech representation extraction.",
+    output: "Contextual acoustic embeddings."
+  },
+
+  emotion2vec: {
+    title: "Emotion2Vec",
+    description: "Provides complementary emotion-oriented representations.",
+    input: "Speech waveform",
+    operation: "Extracts emotion-related acoustic features.",
+    output: "Emotion-aware embeddings."
+  },
+
+  conformer: {
+    title: "Conformer",
+    description: "Models local and global temporal dependencies in speech representations.",
+    input: "Audio representations",
+    operation: "Combines attention-based and convolutional temporal modelling.",
+    output: "Contextual audio features."
+  },
+
+  textEncoder: {
+    title: "Text Encoder",
+    description: "Encodes linguistic information into contextual text representations.",
+    input: "Tokenized transcript",
+    operation: "Contextual language representation learning.",
+    output: "Text feature embeddings."
+  },
+
+  crossAttention: {
+    title: "Bidirectional Cross-Attention",
+    description: "Allows audio and text representations to exchange complementary information.",
+    input: "Audio and text features",
+    operation: "Cross-modal attention between the two modalities.",
+    output: "Audio-aware text and text-aware audio representations."
+  },
+
+  fusion: {
+    title: "Multimodal Fusion",
+    description: "Combines information from the two modalities using the implemented fusion strategy.",
+    input: "Cross-modal representations",
+    operation: "Feature gating or reliability-aware fusion.",
+    output: "Joint multimodal representation."
+  },
+
+  pooling: {
+    title: "Attentive Pooling",
+    description: "Aggregates frame- or token-level features into an utterance-level representation.",
+    input: "Fused multimodal features",
+    operation: "Attention-weighted aggregation.",
+    output: "Utterance embedding."
+  },
+
+  classifier: {
+    title: "Emotion Classifier",
+    description: "Maps the final utterance representation to emotion classes.",
+    input: "Utterance embedding",
+    operation: "Classification layer and probability estimation.",
+    output: "Emotion class probabilities."
+  },
+
+  output: {
+    title: "Emotion Prediction",
+    description: "The final predicted emotion category.",
+    input: "Class probabilities",
+    operation: "Select the predicted class.",
+    output: "Angry, Happy, Neutral, or Sad."
+  },
+
+  auxiliary: {
+    title: "Auxiliary Objectives",
+    description: "Additional training objectives that support representation learning.",
+    input: "Intermediate model representations",
+    operation: "CTC, VAD, and supervised contrastive objectives, where enabled.",
+    output: "Auxiliary training losses."
+  }
+};
+
+// Ordered steps for the walkthrough.
+// The numbers refer to SVG node IDs.
+const flowSteps = [
+  "audio",
+  "wav2vec",
+  "emotion2vec",
+  "conformer",
+  "text",
+  "textEncoder",
+  "crossAttention",
+  "fusion",
+  "pooling",
+  "classifier",
+  "output"
+];
+
+const diagram = document.getElementById("modelDiagram");
+const nodes = [...diagram.querySelectorAll(".node")];
+const paths = [...diagram.querySelectorAll(".connections path")];
+
+const title = document.getElementById("infoTitle");
+const description = document.getElementById("infoDescription");
+const input = document.getElementById("infoInput");
+const operation = document.getElementById("infoOperation");
+const output = document.getElementById("infoOutput");
+const status = document.getElementById("flowStatus");
+
+let currentStep = -1;
+let timer = null;
+
+function showComponent(id) {
+  const item = architectureData[id];
+  if (!item) return;
+
+  nodes.forEach(node => {
+    node.classList.toggle("active", node.dataset.id === id);
+  });
+
+  title.textContent = item.title;
+  description.textContent = item.description;
+  input.textContent = item.input;
+  operation.textContent = item.operation;
+  output.textContent = item.output;
+
+  status.textContent = `Exploring: ${item.title}`;
+}
+
+nodes.forEach(node => {
+  node.addEventListener("click", () => {
+    stopWalkthrough();
+    showComponent(node.dataset.id);
+  });
+
+  node.addEventListener("keydown", event => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      stopWalkthrough();
+      showComponent(node.dataset.id);
+    }
+  });
+
+  node.setAttribute("tabindex", "0");
+  node.setAttribute("role", "button");
+});
+
+// Connectors are highlighted progressively during playback.
+// This list follows the SVG path order.
+const activeConnections = {
+  audio: [0, 1],
+  wav2vec: [2],
+  emotion2vec: [3],
+  conformer: [4],
+  text: [5],
+  textEncoder: [6],
+  crossAttention: [7],
+  fusion: [8],
+  pooling: [9],
+  classifier: [10],
+  output: []
+};
+
+function highlightConnections(id) {
+  paths.forEach(path => path.classList.remove("active"));
+
+  (activeConnections[id] || []).forEach(index => {
+    if (paths[index]) {
+      paths[index].classList.add("active");
+    }
+  });
+}
+
+function showStep(index) {
+  const id = flowSteps[index];
+  if (!id) return;
+
+  showComponent(id);
+  highlightConnections(id);
+
+  status.textContent =
+    `Step ${index + 1} of ${flowSteps.length}: ${architectureData[id].title}`;
+}
+
+function stopWalkthrough() {
+  if (timer) {
+    clearInterval(timer);
+    timer = null;
+  }
+
+  document.getElementById("playFlow").textContent =
+    "▶ Play walkthrough";
+}
+
+function playWalkthrough() {
+  stopWalkthrough();
+  currentStep = 0;
+
+  showStep(currentStep);
+
+  document.getElementById("playFlow").textContent =
+    "▶ Restart walkthrough";
+
+  timer = setInterval(() => {
+    currentStep++;
+
+    if (currentStep >= flowSteps.length) {
+      stopWalkthrough();
+      status.textContent = "Walkthrough complete";
+      return;
+    }
+
+    showStep(currentStep);
+  }, 1800);
+}
+
+document.getElementById("playFlow")
+  .addEventListener("click", playWalkthrough);
+
+document.getElementById("resetFlow")
+  .addEventListener("click", () => {
+    stopWalkthrough();
+
+    currentStep = -1;
+    nodes.forEach(node => node.classList.remove("active"));
+    paths.forEach(path => path.classList.remove("active"));
+
+    title.textContent = "Explore the architecture";
+    description.textContent =
+      "Click any block in the diagram to understand its role in the LINGUAFUSE pipeline.";
+
+    input.textContent = "—";
+    operation.textContent = "—";
+    output.textContent = "—";
+
+    status.textContent = "Select a component to explore";
+  });
